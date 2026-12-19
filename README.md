@@ -5,11 +5,11 @@
 <p align="center"><b>اعرف قديش لابتوبك بيسحب كهرباء من الحيط… وبكم بتكلّفك.</b><br>
 قياس حي كل ثانيتين بالواط والكيلوواط ساعة، وتكلفة بسعر الكهربا عندك. بيشتغل على جهازك بس، بدون إنترنت وبدون حساب.</p>
 
-<p align="center"><a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip"><img src="docs/btn.png" alt="نزّل البرنامج مجاناً" width="420"></a><br>
+<p align="center"><a href="https://github.com/Osama-Alghoul/PowerMeter/releases/latest/download/PowerMeter.zip"><img src="docs/btn.png" alt="نزّل البرنامج مجاناً" width="420"></a><br>
 <sub>مجاني · ويندوز 10 و11 · <b>ما بتحتاج تثبّت أي اشي قبله</b> · <a href="#start">طريقة التثبيت ⬇</a></sub></p>
 
-<p align="center"><a href="https://www.instagram.com/ibraheem__designer/"><img src="https://img.shields.io/badge/Instagram-@ibraheem__designer-3f256c?style=for-the-badge&logo=instagram&logoColor=ebb129" alt="Instagram"></a>
-<a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest"><img src="https://img.shields.io/github/v/release/designibraheem-bot/PowerMeter?style=for-the-badge&color=ebb129&labelColor=3f256c&label=version" alt="version"></a></p>
+<p align="center"><a href="https://osssghoul.com"><img src="https://img.shields.io/badge/Portfolio-osssghoul.com-1e4a8c?style=for-the-badge&logo=googlechrome&logoColor=ebb129" alt="Portfolio"></a>
+<a href="https://github.com/Osama-Alghoul/PowerMeter/releases/latest"><img src="https://img.shields.io/github/v/release/Osama-Alghoul/PowerMeter?style=for-the-badge&color=ebb129&labelColor=1e4a8c&label=version" alt="version"></a></p>
 
 <br>
 
@@ -57,7 +57,7 @@
 
 ### 1️⃣ نزّل البرنامج
 
-اضغط **[نزّل البرنامج](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip)** ← بينزل ملف `PowerMeter.zip` (حوالي 11 ميجا).
+اضغط **[نزّل البرنامج](https://github.com/Osama-Alghoul/PowerMeter/releases/latest/download/PowerMeter.zip)** ← بينزل ملف `PowerMeter.zip` (حوالي 11 ميجا).
 
 > 💡 **ما بتحتاج تثبّت بايثون ولا أي برنامج تاني.** نسخة بايثون الرسمية الصغيرة من python.org موجودة جوّا الملف، وما بتلمس أي اشي بجهازك.
 
@@ -124,7 +124,7 @@
 
 ---
 
-<p align="center"><a href="https://www.instagram.com/ibraheem__designer/"><img src="docs/follow.png" width="100%" alt="تابعني على انستقرام @ibraheem__designer"></a></p>
+<p align="center"><b>عجبك البرنامج؟</b> زور موقعي <a href="https://osssghoul.com"><b>osssghoul.com</b></a> عشان تشوف أدوات وشغل جديد.</p>
 
 ---
 
@@ -164,7 +164,7 @@
 
 | المشكلة | الحل |
 |---|---|
-| `Python could not be set up` | ما في إنترنت وقت التثبيت ومجلد `runtime` ناقص. نزّل **[الملف الجاهز](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip)** (بايثون جوّاه)، اعمل **Extract All**، وشغّل `INSTALL.bat` |
+| `Python could not be set up` | ما في إنترنت وقت التثبيت ومجلد `runtime` ناقص. نزّل **[الملف الجاهز](https://github.com/Osama-Alghoul/PowerMeter/releases/latest/download/PowerMeter.zip)** (بايثون جوّاه)، اعمل **Extract All**، وشغّل `INSTALL.bat` |
 | `Extract the zip first` | فتحت `INSTALL.bat` من جوّا الـ zip. كليك يمين على الملف ← **Extract All**، وشغّله من المجلد اللي طلع |
 | نزّلت من الزر الأخضر `Code` | عادي، بيشتغل: التثبيت بينزّل بايثون لحاله. أو نزّل الملف الجاهز من الزر الأصفر |
 | مكتوب «على البطارية — العداد واقف» | طبيعي، الشاحن مش موصول. وصّله وبيرجع يعدّ لحاله |
@@ -172,7 +172,7 @@
 | المنفذ مشغول | غيّر `port` بملف `config.json` |
 | مش لاقي الرقم جنب الساعة | اضغط السهم **˄** جنب الساعة، واسحب الأيقونة للشريط |
 
-ما زبط؟ ابعتلي على انستقرام **[‎@ibraheem__designer‎](https://www.instagram.com/ibraheem__designer/)** أو افتح [Issue](https://github.com/designibraheem-bot/PowerMeter/issues).
+ما زبط؟ تواصل معي من موقعي **[osssghoul.com](https://osssghoul.com)** أو افتح [Issue](https://github.com/Osama-Alghoul/PowerMeter/issues).
 
 </details>
 
@@ -257,9 +257,9 @@ python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Pyt
 - Optional Shelly / Tasmota smart plug for a true wall reading (also covers desktop PCs), saving tips from your own data, app renaming/hiding, light theme.
 - Uninstall from Windows Settings > Apps, or run `UNINSTALL.bat`.
 - **Requirements:** Windows 10/11 only. The official embeddable Python 3.12 from python.org ships inside the zip (`runtime/`); no install needed.
-- **Install:** [download PowerMeter.zip](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip), extract it and run `INSTALL.bat`.
+- **Install:** [download PowerMeter.zip](https://github.com/Osama-Alghoul/PowerMeter/releases/latest/download/PowerMeter.zip), extract it and run `INSTALL.bat`.
 - The UI is in Arabic. Tested on Intel + NVIDIA laptops; on AMD CPUs it falls back to a utilisation-based estimate.
-- Made by Ibraheem. Follow on Instagram: [@ibraheem__designer](https://www.instagram.com/ibraheem__designer/)
+- Made by Osama Alghoul. Portfolio: [osssghoul.com](https://osssghoul.com)
 
 </div>
 
@@ -269,6 +269,6 @@ python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Pyt
 
 MIT: استخدمه وعدّله وشاركه بحرية.
 
-<sub>enhanced by <a href="https://www.instagram.com/osssghoul/">@osssghoul</a> instagram</sub>
+<sub>مبني على مشروع <a href="https://github.com/designibraheem-bot/PowerMeter">PowerMeter</a> الأصلي من إبراهيم (designibraheem-bot) · Based on the original PowerMeter by Ibraheem, MIT License.</sub>
 
 </div>

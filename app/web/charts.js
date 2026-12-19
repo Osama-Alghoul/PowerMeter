@@ -27,7 +27,7 @@ const charts = (() => {
       `<text x="${m.l - 6}" y="${y(ymax * f) + 4}" style="fill:var(--mut)" font-size="11" text-anchor="end">${Math.round(ymax * f)} W</text>`).join('');
     const xl = [0, .25, .5, .75, 1].map(f => `<text x="${m.l + f * (W - m.l - m.r)}" y="${H - 7}" style="fill:var(--mut)" font-size="11" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}">${fmtTime(t0 + f * span, o.long)}</text>`).join('');
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${grid}${xl}` +
-      `<defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebb129" stop-opacity=".34"/><stop offset="1" stop-color="#6a46b8" stop-opacity="0"/></linearGradient>` +
+      `<defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebb129" stop-opacity=".34"/><stop offset="1" stop-color="#3b7ddd" stop-opacity="0"/></linearGradient>` +
       `<linearGradient id="ll" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd970"/><stop offset="1" stop-color="#ebb129"/></linearGradient></defs>` +
       `<path d="${area}" fill="url(#la)"/><path d="${path('w')}" fill="none" stroke="url(#ll)" stroke-width="2.2" stroke-linejoin="round"/>` +
       (o.parts ? `<path d="${path('cpu')}" fill="none" stroke="#38c6ff" stroke-width="1.4" stroke-opacity=".9"/><path d="${path('gpu')}" fill="none" stroke="#4fe38f" stroke-width="1.4" stroke-opacity=".9"/>` : '') +
