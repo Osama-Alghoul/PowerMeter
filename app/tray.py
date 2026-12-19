@@ -38,8 +38,8 @@ FW_BOLD, FW_SEMIBOLD, ANTIALIASED_QUALITY, CLEARTYPE_QUALITY = 700, 600, 4, 5
 SM_CXSMICON = 49
 SPI_GETWORKAREA = 0x30
 LWA_ALPHA = 0x2
-ID_OPEN, ID_MINI, ID_STOP, ID_IG = 1, 2, 3, 4
-IG_URL = "https://www.instagram.com/ibraheem__designer/"
+ID_OPEN, ID_MINI, ID_STOP, ID_SITE = 1, 2, 3, 4
+SITE_URL = "https://osssghoul.com/"
 
 
 def rgb(r, g, b):
@@ -345,7 +345,7 @@ class Tray:
         u32.AppendMenuW(m, MF_SEPARATOR, 0, None)
         u32.AppendMenuW(m, MF_STRING, ID_STOP, "إيقاف العداد")
         u32.AppendMenuW(m, MF_SEPARATOR, 0, None)
-        u32.AppendMenuW(m, MF_STRING, ID_IG, "Instagram: @ibraheem__designer")
+        u32.AppendMenuW(m, MF_STRING, ID_SITE, "Portfolio: osssghoul.com")
         pt = wintypes.POINT()
         u32.GetCursorPos(ctypes.byref(pt))
         u32.SetForegroundWindow(self.hwnd)
@@ -359,8 +359,8 @@ class Tray:
         elif cmd == ID_STOP:
             self.remove()
             self.on_stop()
-        elif cmd == ID_IG:
-            self._open(IG_URL)
+        elif cmd == ID_SITE:
+            self._open(SITE_URL)
 
     @staticmethod
     def _open(url):

@@ -33,7 +33,7 @@ if errorlevel 1 (
 if errorlevel 1 (
   echo  [X] Python could not be set up. Check the internet connection and run INSTALL.bat again,
   echo      or download the ready file that already has Python inside:
-  echo      https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip
+  echo      https://github.com/Osama-Alghoul/PowerMeter/releases/latest/download/PowerMeter.zip
   echo.
   echo      Or install Python 3.10+ from https://www.python.org/downloads/
   echo      and TICK "Add python.exe to PATH".
@@ -81,7 +81,7 @@ rem ---- 4b. Settings > Apps entry, so it can be removed like any program (curre
 set "UKEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PowerMeter"
 reg add "%UKEY%" /v DisplayName /d "Power Meter" /f >nul
 reg add "%UKEY%" /v DisplayVersion /d "1.2.0" /f >nul
-reg add "%UKEY%" /v Publisher /d "Ibraheem (@ibraheem__designer)" /f >nul
+reg add "%UKEY%" /v Publisher /d "Osama Alghoul (osssghoul.com)" /f >nul
 reg add "%UKEY%" /v DisplayIcon /d "shell32.dll,13" /f >nul
 reg add "%UKEY%" /v InstallLocation /d "%~dp0" /f >nul
 reg add "%UKEY%" /v UninstallString /d "\"%~dp0UNINSTALL.bat\"" /f >nul
@@ -116,7 +116,7 @@ start "" "http://127.0.0.1:!PORT!"
 echo.
 echo  Read START-HERE.html for the full guide.
 echo.
-echo  Made by Ibraheem  -  follow on Instagram: @ibraheem__designer
-echo  https://www.instagram.com/ibraheem__designer/
+echo  Made by Osama Alghoul  -  portfolio: osssghoul.com
+echo  https://osssghoul.com
 echo.
 pause
