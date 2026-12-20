@@ -342,7 +342,7 @@ function renderDevice() {
   $('set-extra').innerHTML = 'إعدادات متقدمة بملف <bdi dir="ltr">config.json</bdi>: كفاءة الشاحن ' + L(nf(set.eff * 100) + '%') +
     (set.tiers.length ? '، شرائح الفاتورة' : '') + (set.telegram ? '، تيليجرام مفعّل' : '');
   const hp = b.health_pct, col = hp >= 80 ? 'var(--green)' : hp >= 60 ? 'var(--amber)' : 'var(--red)';
-  $('battery').innerHTML = '<h2>🔋 صحة البطارية</h2>' + (hp == null ? '<div class="empty">ما في بطارية، أو ويندوز ما أعطى تقريرها</div>' :
+  $('battery').innerHTML = '<h2>🔋 صحة البطارية</h2>' + (hp == null ? '<div class="empty">ما في بطارية، أو النظام ما أعطى تقريرها</div>' :
     `<div class="big" style="color:${col}">${nf(hp, 1)}<small>% من سعتها وهي جديدة</small></div><div class="healthbar"><div style="width:${Math.min(100, hp)}%;background:${col}"></div></div>` +
     '<div class="kv" style="margin-top:12px">' + kv([['سعتها وهي جديدة', val(b.design_mwh, 0, 'mWh')], ['سعتها الآن (شحنة كاملة)', val(b.full_mwh, 0, 'mWh')],
       ['مرات الشحن الكاملة', b.cycles == null ? '–' : L(nf(b.cycles))]]) + '</div>' +
