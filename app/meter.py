@@ -11,6 +11,7 @@ import datetime as dtm
 import io
 import json
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -44,6 +45,7 @@ else:
         pass
 
 NO_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+IS_WINDOWS = sys.platform == "win32"
 SAMPLE_SECONDS = 2
 MAX_LAG = 10
 LOOPBACK = ("127.0.0.1", "localhost")
@@ -71,7 +73,7 @@ def handle_sample(s):
 
 
 def init_native():
-    """يجهّز القياس داخل بايثون. إذا ما زبط على هالجهاز بنرجع لـ sampler.ps1."""
+    """يجهّز القياس داخل بايثون (ويندوز، لينكس، ماك). إذا ما زبط على ويندوز بنرجع لـ sampler.ps1."""
     global native
     try:
         import sampler
@@ -103,8 +105,10 @@ def native_loop():
 def sampler_loop():
     if native:
         native_loop()
-    else:
+    elif IS_WINDOWS:
         powershell_loop()
+    else:
+        print("لا يوجد مصدر قياس على هالجهاز: اللوحة شغّالة بس بدون أرقام جديدة")
 
 
 def powershell_loop():
@@ -277,8 +281,9 @@ def shutdown_soon():
 
 # ───────────────────────── الخادم ─────────────────────────
 class Server(ThreadingHTTPServer):
-    """ويندوز يسمح افتراضياً لبرنامجين يفتحوا نفس المنفذ؛ هون نمنعه عشان ما يشتغل العداد مرتين ويعدّ مرتين."""
-    allow_reuse_address = False
+    """ويندوز يسمح افتراضياً لبرنامجين يفتحوا نفس المنفذ؛ هون نمنعه عشان ما يشتغل العداد مرتين ويعدّ مرتين.
+    لينكس وماك ما بيسمحوا لمستمعَين على نفس المنفذ أصلاً، فـ SO_REUSEADDR هناك بس بيخلّي إعادة التشغيل فورية."""
+    allow_reuse_address = not IS_WINDOWS
     daemon_threads = True
 
     def server_bind(self):
@@ -432,6 +437,8 @@ def tray_state():
 
 def start_tray():
     global tray_icon
+    if not IS_WINDOWS:              # الأيقونة جنب الساعة لويندوز بس؛ على لينكس وماك اللوحة بالمتصفح + إشعارات النظام
+        return
     try:
         import tray
         tray_icon = tray.start(tray_state, shutdown_soon, f"http://127.0.0.1:{PORT}", os.path.join(DATA_DIR, "ui.json"))
@@ -455,6 +462,8 @@ def main():
         pass
     atexit.register(stop_sampler)
     atexit.register(save_everything)
+    if hasattr(signal, "SIGTERM"):          # تسجيل خروج/إطفاء على لينكس وماك: نحفظ قبل ما نطلع
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     acc.wall_reading = plug.reading
     plug.start()
     init_native()
