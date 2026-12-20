@@ -406,15 +406,108 @@ smp = sampler.Sampler()
 o1 = smp.read(); time.sleep(1.1); o2 = smp.read()
 allowed = {"ts", "cpu_pwh", "cpu_mw", "cpu_util", "online", "charging", "discharging", "discharge_mw", "charge_mw",
            "battery_pct", "gpu_w", "gpu_util", "gpu_temp", "gpu_sleep", "brightness"}
-check("قياس: نفس مفاتيح sampler.ps1 وأنواع رقمية", set(o2) <= allowed and isinstance(o2["ts"], int)
+check("قياس: نفس مفاتيح sampler.ps1 وأنواع رقمية", allowed == sampler.KEYS and set(o2) <= allowed and isinstance(o2["ts"], int)
       and all(isinstance(v, (int, float, bool)) for v in o2.values()), o2)
 check("قياس: عدّاد الطاقة بيزيد (إذا الجهاز فيه)", "cpu_pwh" not in o2 or o2["cpu_pwh"] >= o1.get("cpu_pwh", 0), (o1.get("cpu_pwh"), o2.get("cpu_pwh")))
 snap = procs.snapshot()
 check("عمليات: قائمة كاملة فيها هالعملية نفسها ووقتها بيزيد", os.getpid() in snap and snap[os.getpid()][1] > 0 and 0 not in snap, len(snap))
-old = procs.snapshot_toolhelp()
-common = set(snap) & set(old)
-check("عمليات: الطريقة الجديدة بتطابق القديمة وبتشوف أكثر", common and len(snap) >= len(old)
-      and all(snap[p][0] == old[p][0] for p in common), (len(snap), len(old)))
+if sys.platform == "win32":
+    old = procs.snapshot_toolhelp()
+    common = set(snap) & set(old)
+    check("عمليات: الطريقة الجديدة بتطابق القديمة وبتشوف أكثر", common and len(snap) >= len(old)
+          and all(snap[p][0] == old[p][0] for p in common), (len(snap), len(old)))
+check("قياس: describe بيوصف القطع", set(smp.describe()) == {"cpu_meter", "battery", "nvidia", "brightness"}, smp.describe())
+
+# ───── لينكس: /sys و /proc وهمية (بتشتغل على أي نظام) ─────
+import sampler_linux as sl  # noqa: E402
+import sampler_mac as sm  # noqa: E402
+import procs_posix as pp  # noqa: E402
+
+
+def write_tree(root, files):
+    for rel, text in files.items():
+        path = os.path.join(root, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(str(text) + "\n")
+
+
+fs = tempfile.mkdtemp()
+R = sl.RAPL_SEP = ":" if os.name != "nt" else "_"      # «:» ممنوعة بأسماء الملفات على ويندوز
+write_tree(fs, {k.replace(":", R): v for k, v in {
+    "sys/class/powercap/intel-rapl:0/name": "package-0", "sys/class/powercap/intel-rapl:0/energy_uj": 4_294_000_000,
+    "sys/class/powercap/intel-rapl:0/max_energy_range_uj": 4_294_967_295,
+    "sys/class/powercap/intel-rapl:0:0/name": "core", "sys/class/powercap/intel-rapl:0:0/energy_uj": 5,
+    "proc/stat": "cpu  100 0 100 800 0 0 0 0 0 0\ncpu0 1 2 3 4",
+    "sys/class/power_supply/AC/type": "Mains", "sys/class/power_supply/AC/online": 1,
+    "sys/class/power_supply/BAT0/type": "Battery", "sys/class/power_supply/BAT0/status": "Charging",
+    "sys/class/power_supply/BAT0/power_now": 12_500_000, "sys/class/power_supply/BAT0/energy_now": 30_000_000,
+    "sys/class/power_supply/BAT0/energy_full": 40_000_000, "sys/class/power_supply/BAT0/energy_full_design": 50_000_000,
+    "sys/class/power_supply/BAT0/cycle_count": 120, "sys/class/power_supply/BAT0/capacity": 75,
+    "sys/class/power_supply/hidpp_battery_0/type": "Battery", "sys/class/power_supply/hidpp_battery_0/scope": "Device",
+    "sys/class/backlight/intel_backlight/type": "raw", "sys/class/backlight/intel_backlight/max_brightness": 1000,
+    "sys/class/backlight/intel_backlight/brightness": 400, "sys/class/backlight/intel_backlight/actual_brightness": 400,
+}.items()})
+SYS, PRC = os.path.join(fs, "sys"), os.path.join(fs, "proc")
+cpu = sl.Cpu(SYS, PRC)
+o = {}; cpu.read(o)
+check("لينكس: RAPL الحزمة بس (مش core) وعدّاد تراكمي", cpu.metered and len(cpu.zones) == 1 and o["cpu_pwh"] > 0, (cpu.zones, o))
+write_tree(fs, {f"sys/class/powercap/intel-rapl{R}0/energy_uj": 1_000_000,          # العدّاد لفّ
+                "proc/stat": "cpu  200 0 200 900 0 0 0 0 0 0"})
+time.sleep(0.05)
+o2 = {}; cpu.read(o2)
+got_wh = (o2["cpu_pwh"] - o["cpu_pwh"]) / 1e12
+want_wh = (4_294_967_295 - 4_294_000_000 + 1_000_000) / 3.6e9
+check("لينكس: لفّة عدّاد RAPL بتنحسب صح", abs(got_wh - want_wh) < 1e-9 and o2["cpu_mw"] > 0, (got_wh, want_wh))
+check("لينكس: نسبة المعالج من /proc/stat", abs(o2["cpu_util"] - 200 / 3) < 0.01, o2.get("cpu_util"))
+bat = sl.Battery(SYS)
+o = {}; bat.read(o)
+check("لينكس: البطارية والشاحن (وتجاهل بطارية الماوس)", len(bat.batteries) == 1 and o["online"] is True and o["charging"]
+      and o["charge_mw"] == 12500.0 and o["discharge_mw"] == 0.0 and o["battery_pct"] == 75.0, o)
+h = bat.health()
+check("لينكس: صحة البطارية", h == {"design_mwh": 50000, "full_mwh": 40000, "health_pct": 80.0, "cycles": 120}, h)
+write_tree(fs, {"sys/class/power_supply/AC/online": 0, "sys/class/power_supply/BAT0/status": "Discharging"})
+os.remove(os.path.join(SYS, "class/power_supply/BAT0/power_now"))
+write_tree(fs, {"sys/class/power_supply/BAT0/current_now": -1_000_000, "sys/class/power_supply/BAT0/voltage_now": 11_000_000})
+o = {}; bat.read(o)
+check("لينكس: تفريغ من التيار × الفولت", o["online"] is False and o["discharging"] and o["discharge_mw"] == 11000.0, o)
+check("لينكس: السطوع", sl.Brightness(SYS).read() == 40.0)
+os.makedirs(os.path.join(fs, "empty"))
+check("لينكس: جهاز مكتبي بدون بطارية = ولا مفتاح بطارية", sl.Battery(os.path.join(fs, "empty")).read({}) is None)
+write_tree(fs, {"gpu/bus/pci/devices/0000_01_00.0/vendor": "0x10de", "gpu/bus/pci/devices/0000_01_00.0/class": "0x030200",
+                "gpu/bus/pci/devices/0000_01_00.0/power/runtime_status": "suspended"})
+g = sl.Gpu.__new__(sl.Gpu); g.pci, g.nvml, g.has_smi, g.last, g.at = sl.nvidia_pci(os.path.join(fs, "gpu")), None, False, None, 0
+o = {}; g.read(o)
+check("لينكس: كرت NVIDIA نايم = صفر وما بنصحّيه", g.pci and o == {"gpu_w": 0.0, "gpu_util": 0.0, "gpu_sleep": True}, o)
+check("لينكس: سطر /proc/pid/stat باسم فيه مسافة وقوس",
+      pp.parse_stat("42 (Web Content (x)) S 1 2 3 4 5 6 7 8 9 10 250 50 0 0") == ("Web Content (x)", 300))
+write_tree(fs, {"fakeproc/7/stat": "7 (python3) S 1 1 1 0 -1 0 0 0 0 0 150 50 0 0", "fakeproc/self/stat": "x", "fakeproc/uptime": "1"})
+snp = pp.snapshot_linux(os.path.join(fs, "fakeproc"))
+check("لينكس: قائمة العمليات بوحدة 100ns", snp == {7: ("python3", 200 * 10_000_000 // pp.CLK_TCK)}, snp)
+
+# ───── ماك: ioreg و ps (بتشتغل على أي نظام) ─────
+import plistlib  # noqa: E402
+ioreg = plistlib.dumps([{"ExternalConnected": False, "IsCharging": False, "InstantAmperage": 2 ** 64 - 1500, "Voltage": 12000,
+                         "CurrentCapacity": 80, "MaxCapacity": 100, "AppleRawMaxCapacity": 4500, "DesignCapacity": 5000,
+                         "CycleCount": 300}])
+mb = sm.Battery(lambda: sm.ioreg_battery(ioreg))
+o = {}; mb.read(o)
+check("ماك: تفريغ من ioreg (التيار السالب)", o == {"online": False, "charging": False, "discharging": True,
+                                                  "discharge_mw": 18000.0, "charge_mw": 0.0, "battery_pct": 80.0}, o)
+h = mb.health()
+check("ماك: صحة البطارية من السعة الخام", h and abs(h["health_pct"] - 90.0) < 1e-9 and h["cycles"] == 300, h)
+ioreg2 = plistlib.dumps([{"ExternalConnected": True, "IsCharging": True, "Amperage": 2000, "Voltage": 12500,
+                          "CurrentCapacity": 2000, "MaxCapacity": 4000}])
+o = {}; sm.Battery(lambda: sm.ioreg_battery(ioreg2)).read(o)
+check("ماك: شحن على الشاحن (Intel: mAh)", o["online"] and o["charging"] and o["charge_mw"] == 25000.0 and o["battery_pct"] == 50.0, o)
+check("ماك: ماك مكتبي بدون بطارية", sm.ioreg_battery(b"") is None and sm.Battery(lambda: None).present is False)
+ps_out = "    1   0:12.34 /sbin/launchd\n  501 1-02:03:04 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome\n  bad line\n"
+snp = pp.parse_ps(ps_out)
+check("ماك: قائمة العمليات من ps", snp == {1: ("launchd", 123_400_000), 501: ("Google Chrome", (86400 + 7384) * 10_000_000)}, snp)
+cmd = alerts.posix_notify_cmd("عنوان", 'نص "مع" اقتباس', platform="darwin")
+check("ماك: الإشعار بيمرّر النص كوسيط (بدون حقن)", cmd[0] == "osascript" and cmd[-2:] == ["عنوان", 'نص "مع" اقتباس'] and "اقتباس" not in cmd[2])
+check("لينكس: notify-send أو لا شي", alerts.posix_notify_cmd("a", "b", "linux", lambda x: "/usr/bin/" + x)[-2:] == ["a", "b"]
+      and alerts.posix_notify_cmd("a", "b", "linux", lambda x: None) is None)
 
 # ───── الخادم HTTP ─────
 reset(); run(6, time.time() - 20)

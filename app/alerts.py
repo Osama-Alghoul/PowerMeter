@@ -1,7 +1,9 @@
-"""التنبيهات: إشعار ويندوز + تيليجرام (اختياري)، ميزانية يومية/شهرية، سحب عالي، ملخص يومي."""
+"""التنبيهات: إشعار النظام (ويندوز، ماك، لينكس) + تيليجرام (اختياري)، ميزانية يومية/شهرية، سحب عالي، ملخص يومي."""
 import base64
 import datetime as dtm
+import shutil
 import subprocess
+import sys
 import threading
 import urllib.parse
 import urllib.request
@@ -18,14 +20,32 @@ HIGH_COOLDOWN = 1800        # ما نكرر تنبيه السحب العالي �
 notifier = None                 # أيقونة الساعة (tray.py) لما تكون شغّالة: إشعار بدون تشغيل PowerShell
 
 
+def posix_notify_cmd(title, text, platform=sys.platform, which=shutil.which):
+    """أمر إشعار النظام على ماك ولينكس، أو None. النص بيروح كوسيط، مش جوّا السكربت، فما في حقن."""
+    if platform == "darwin":
+        script = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv) sound name \"Glass\"\nend run"
+        return ["osascript", "-e", script, title, text]
+    if which("notify-send"):
+        return ["notify-send", "--app-name=Power Meter", "--icon=battery", "--", title, text]
+    return None
+
+
 def toast(title, text):
-    """إشعار ويندوز مع صوت (يظهر حتى لو المتصفح مسكّر)."""
+    """إشعار النظام مع صوت (يظهر حتى لو المتصفح مسكّر)."""
     if notifier:
         try:
             if notifier(title, text):
                 return
         except Exception as e:
             print("notify error:", type(e).__name__)
+    if sys.platform != "win32":
+        cmd = posix_notify_cmd(title, text)
+        if cmd:
+            try:
+                subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception as e:
+                print("toast error:", type(e).__name__)
+        return
 
     def esc(s):
         return s.replace("'", "''")

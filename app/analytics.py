@@ -3,6 +3,7 @@ import calendar
 import datetime as dtm
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 import xml.etree.ElementTree as ET
@@ -131,6 +132,8 @@ def refresh_battery():
         info = None
     if info:
         _battery.update(info)
+        return
+    if sys.platform != "win32":                  # powercfg لويندوز بس
         return
     path = os.path.join(tempfile.gettempdir(), f"meter_battery_{os.getpid()}.xml")
     try:
